@@ -392,7 +392,6 @@ export default class JiraTickets extends View {
       for (;;) {
         const command = await nextCommand();
         if (command === "refresh") this.refresh(cx);
-        if (command === "trace") setShared("jira.trace", this.trace ?? []); // TEMP
         if (command === "toggle") toggle();
         if (command === "expand-all" || command === "collapse-all") this.foldAll(command === "expand-all", cx);
         const [verb, ...rest] = command.split(/[\s:]+/);
@@ -736,7 +735,6 @@ export default class JiraTickets extends View {
   runCommand(ticket, command) {
     const text = `/${command} ${ticket.key}`;
     const here = focused()?.space;
-    this.note(`run ${text} in ${here}`);
     const space = spaces().find((x) => x.id === here);
     run("tab.new", {
       name: ticket.key,
@@ -817,11 +815,9 @@ export default class JiraTickets extends View {
     return el
       .on_mouse_down("left", () => {
         this.press = { at: Date.now(), name, action, done: false };
-        this.note(`press ${name}`);
       })
       .on_click((_e, cx) => {
         cx.stop_propagation();
-        this.note(`click ${name}`);
         this.fire(cx);
       });
   }
@@ -831,18 +827,12 @@ export default class JiraTickets extends View {
     const p = this.press;
     if (!p || p.done) return;
     p.done = true;
-    this.note(`fire ${p.name}`);
     p.action(cx);
   }
 
   // Whether the row's latest press began on a control inside it: both noted it at once.
   pressedInner() {
     return Boolean(this.press) && Math.abs(this.press.at - (this.rowPressAt ?? 0)) < 250;
-  }
-
-  // TEMP: what the last clicks did, for `jira-tickets.trace`.
-  note(what) {
-    this.trace = [...(this.trace ?? []).slice(-15), `${new Date().toISOString().slice(11, 23)} ${what}`];
   }
 
   // A ticket is one line (key, summary, a short progress bar) until its chevron opens it:
@@ -881,10 +871,8 @@ export default class JiraTickets extends View {
       .tooltip([ticket.status, ticket.type, ticket.priority || "no priority", ticket.updated ? `updated ${ago(ticket.updated)}` : null, "click to open"].filter(Boolean).join(" · "))
       .on_mouse_down("left", () => {
         this.rowPressAt = Date.now();
-        this.note(`row press ${ticket.key}`);
       })
       .on_click((_e, cx) => {
-        this.note(`row click ${ticket.key}`);
         if (this.pressedInner()) return this.fire(cx);
         openUrl(this.urlOf(ticket));
       })
