@@ -273,6 +273,20 @@
               }
             },
             {
+              "id": "status-context",
+              "type": "block",
+              "size": {
+                "px": 112
+              },
+              "content": {
+                "mod": "claude-context",
+                "props": {
+                  "bar": true,
+                  "panel": "work-side"
+                }
+              }
+            },
+            {
               "id": "status-usage",
               "type": "block",
               "size": {

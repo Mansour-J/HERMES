@@ -269,6 +269,21 @@
               }
             },
             {
+              "id": "demo-context",
+              "type": "block",
+              "size": {
+                "px": 112
+              },
+              "content": {
+                "mod": "claude-context",
+                "props": {
+                  "bar": true,
+                  "panel": "work-side",
+                  "demo": true
+                }
+              }
+            },
+            {
               "id": "demo-usage",
               "type": "block",
               "size": {

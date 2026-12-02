@@ -28,6 +28,7 @@
 |---|---|---|
 | 🌅 | **Daily** | In the window's bottom bar: how many of my start-of-day steps are set, and a click away, the steps as buttons (AWS sign-in, Docker login to ECR, CodeArtifact token), each counting down until it expires. |
 | 📊 | **Claude usage** | In the window's bottom bar: the session's share at a glance, and a click away, which Claude account is signed in and its plan usage as `/usage` shows it (session, week, per-model limits, each with when it resets). |
+| 🧠 | **Context** | In the window's bottom bar: how full the context window of the Claude window you're in is, as `/context` would say, and a click away, the details and a button that runs `/compact` there. |
 | 🔀 | **Pull requests** | Every open PR of mine, grouped by repository: where each stands, its pipeline, and buttons to merge, mark ready, update, re-run or close it. |
 | 🎫 | **Jira** | My sprint, next sprint and backlog, each ticket with a plan → implement → PR → merged progress bar and buttons that start the work. |
 | 🔄 | **Refresh all** | In the window's bottom bar: one button that refreshes every section at once, and auto-refresh, off until you tick it, that does it every 1 min to 5 h. |
@@ -62,6 +63,22 @@ It lives in the window's bottom bar, at the right: the Claude mark, **Usage**, a
 - **↻** in the popup checks again, and so does **REFRESH ALL**: the chip spins while it checks, and the chip and popup show the new numbers together.
 
 Either chip can go back in the panel as a section of its own: move its block into the `work-side` column of the layout, without the `bar` prop.
+
+<br clear="right">
+
+### 🧠 Context
+
+<img src="docs/screenshots/context.png" width="440" align="right" alt="Context: the chip in the bottom bar, and its popup with the window's tokens used, the model, its compactions and COMPACT">
+
+How full the Claude Code window you're in is, without typing `/context`. It sits in the bottom bar beside Usage: the Claude mark, **Context**, and the share of the window used (amber from 50%, red from 80%). Click it, or run `claude-context.open`, for a popup with:
+
+- **Which window**: the session's title, its space and tab, and whether Claude is working.
+- **Tokens used** of the model's window (1M on every current model), as a bar, and what's free.
+- **The model**, when its last reply was, and how often the session has been compacted, by you or by itself.
+- **COMPACT** types `/compact` into that window. It's only on while Claude is idle there, so it never interrupts a turn or answers a question Claude is asking. When the compaction is done it reads the window again; the new size shows after Claude's next reply.
+- **↻** reads it again, and so does **REFRESH ALL**.
+
+"The window you're in" is the Claude Code terminal that last had the keyboard, else the one in the tab you're on. The numbers come from the session's transcript on your computer: the token usage of Claude's last reply. Nothing is sent anywhere and no model runs.
 
 <br clear="right">
 
@@ -147,6 +164,7 @@ Everything a button does can also be run with `herdr-app do <command>`, or bound
 | `hermes.refresh` · `.open` · `.auto` · `.auto:on` · `.auto:off` · `.every:<minutes>` | refresh every section at once (REFRESH ALL) · open or close its popup · turn auto-refresh the other way, on or off · how often, 1 to 300 |
 | `daily-setup.run` · `.step:<sso\|ecr\|codeartifact>` · `.cancel` · `.check` · `.open` | run everything · run one step · stop a waiting sign-in · check where each step stands (`.refresh` too) · open or close its popup |
 | `claude-usage.refresh` · `.open` | check Claude usage · open or close its popup |
+| `claude-context.refresh` · `.open` · `.compact` | read the context of the Claude window you're in · open or close its popup (reading it) · type `/compact` into the window last read, if Claude is idle there |
 | `agent-prs.refresh` | load open PRs |
 | `agent-prs.act:<action>:<number>` | press a PR's button: `ready`, `merge`, `auto-merge`, `cancel-auto-merge`, `update-branch`, `rerun-failed`, `draft`, `close`, or `refresh` (its ↻) (`owner/repo#number` if two repositories share the number). A button that's off says why, as a click on it does. |
 | `jira-tickets.refresh` | load tickets |
@@ -161,6 +179,7 @@ Everything a button does can also be run with `herdr-app do <command>`, or bound
 - **The ticket commands stay in bounds.** `/mansour-plan` and `/mansour-implement` read data only from non-production, and never change it. They work in a git worktree of their own per ticket and repository, so your checkouts are never switched or touched: `/mansour-plan` reads the latest default branch there, and `/mansour-implement` works on the ticket's own branch. They stop rather than stash or discard anything. `/mansour-plan` asks before replacing or deleting a ticket's existing plan and checklist.
 - **Secrets never reach the mods.** The ECR password and the CodeArtifact token stay in shell variables and are passed on by `printf`, a builtin. So they never appear in a process's arguments (visible in `ps`), in output, or in JavaScript.
 - **The token file is safe.** It's written owner-only (600), built beside the old file and swapped in whole, so it's never half-written and a failed run leaves it untouched.
+- **Context reads numbers, not your conversation.** It finds a window's session in the small file Claude Code keeps for each running session (never the key files beside it), and keeps only token counts, the model, times and compactions from the transcript. COMPACT types `/compact` only while Claude is idle, never into a question it's asking.
 - **Claude usage needs no token.** It's read through Claude Code itself, and of the account only the email, organization, plan and sign-in end are kept.
 - **Your details stay out of the repo.** Your AWS account, Jira site, folders and repository notes live in a settings file outside it, and are only filled in on your machine.
 - **Error text is cleaned.** Anything token-shaped is cut before it's shown or saved.
@@ -206,10 +225,11 @@ mods/
   hermes/          the HERMES bar, and 🔄 Refresh all: the bottom bar's chip and its popup, with auto-refresh
   daily-setup/     🌅 Daily: the `daily` shell function as buttons, in the bottom bar's chip and its popup
   claude-usage/    📊 Claude usage: the bottom bar's chip and its popup
+  claude-context/  🧠 Context: the bottom bar's chip and its popup, with COMPACT
   agent-prs/       🔀 Pull requests
   jira-tickets/    🎫 Jira
 layouts/
-  main-prs.json    the window: Herdr's `main` layout plus the panel (`work-side`), and Refresh, Daily and Claude usage in the bottom bar
+  main-prs.json    the window: Herdr's `main` layout plus the panel (`work-side`), and Refresh, Daily, Context and Claude usage in the bottom bar
 claude/commands/   /mansour-plan and /mansour-implement, the commands the Jira buttons run
 claude/global.md   rules for every Claude Code session (pull requests, brevity), linked as ~/.claude/CLAUDE.md
 docs/              the logo, screenshots, and the demo layout they're taken from
@@ -255,7 +275,7 @@ jq '(.. | objects | select(.id == "demo-prs") | .content.props.demo) = "merge"' 
   docs/demo/hermes-demo.json > ~/.config/herdr-app/layouts/hermes-demo.json
 ```
 
-`herdr-app shot` saves the window's last frame, so keep Herdr's window showing while you take one: a hidden window keeps handing back the frame from before it was hidden. Any zoom works, since the README sets each shot's width; these were taken at 1.5 and 1.9. A chip's popup opens with its command (`herdr-app do hermes.open`, `daily-setup.open`, `claude-usage.open`) and shows in the shot; for a section taller than the window, shoot it twice with the sections sized differently and join the two at a divider.
+`herdr-app shot` saves the window's last frame, so keep Herdr's window showing while you take one: a hidden window keeps handing back the frame from before it was hidden. Any zoom works, since the README sets each shot's width; these were taken at 1.1, 1.5 and 1.9. A chip's popup opens with its command (`herdr-app do hermes.open`, `daily-setup.open`, `claude-context.open`, `claude-usage.open`) and shows in the shot; for a section taller than the window, shoot it twice with the sections sized differently and join the two at a divider.
 
 ## 🎨 Icons
 
@@ -269,6 +289,7 @@ Remove the links:
 - `~/.config/herdr-app/mods/hermes`
 - `~/.config/herdr-app/mods/daily-setup`
 - `~/.config/herdr-app/mods/claude-usage`
+- `~/.config/herdr-app/mods/claude-context`
 - `~/.config/herdr-app/mods/agent-prs`
 - `~/.config/herdr-app/mods/jira-tickets`
 - `~/.config/herdr-app/layouts/main-prs.json`
